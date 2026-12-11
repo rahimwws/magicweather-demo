@@ -4,13 +4,18 @@ import {testCold, generateSampleData, Environment} from '../helpers/SampleData';
 import Purchases from 'react-native-purchases';
 import {ENTITLEMENT_ID} from '../constants';
 import {NavigationContext} from '../navigation/Navigation';
+import { useShotikScreen } from '@shotik/react-native/analytics';
+import {useFlow} from '@shotik/react-native';
+import {flowDefaults, stepOf} from '../shotik/flow';
 
 /*
  The app's weather tab that displays our pretend weather data.
  */
 
 const WeatherScreen = () => {
+  useShotikScreen("Home");
   const [weatherData, setWeatherData] = useState(testCold);
+  const flow = useFlow(flowDefaults);
 
   const navigation = useContext(NavigationContext);
 
@@ -31,7 +36,9 @@ const WeatherScreen = () => {
       if (typeof customerInfo.entitlements.active[ENTITLEMENT_ID] !== 'undefined') {
         setWeatherData(generateSampleData(Environment.EARTH));
       } else {
-        navigation.openModal('Paywall');
+        if (flow.paywallAfter === 'Home') {
+          navigation.openModal('Paywall');
+        }
       }
     } catch (e: any) {
       Alert.alert('Error fetching customer info', e.message);
@@ -52,7 +59,7 @@ const WeatherScreen = () => {
 
       {/* The magic button that is disabled behind our paywall */}
       <Pressable onPress={performMagic} style={styles.changeWeatherButton}>
-        <Text style={styles.changeWeatherTitle}>✨ Change the Weather</Text>
+        <Text style={styles.changeWeatherTitle}>{stepOf(flow, 'Home').cta}</Text>
       </Pressable>
     </View>
   );
