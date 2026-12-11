@@ -4,11 +4,16 @@ import Purchases from 'react-native-purchases';
 import {PackageItem} from '../components';
 import {PurchasesPackage} from 'react-native-purchases';
 import {NavigationContext} from '../navigation/Navigation';
+import { useShotikScreen } from '@shotik/react-native/analytics';
+import {useFlow} from '@shotik/react-native';
+import {flowDefaults, stepOf} from '../shotik/flow';
 
 /*
  An example paywall that uses the current offering.
  */
 const PaywallScreen = () => {
+  useShotikScreen("Paywall");
+  const flow = useFlow(flowDefaults);
   // - State for all available package
   const [packages, setPackages] = useState<PurchasesPackage[]>([]);
 
@@ -22,8 +27,9 @@ const PaywallScreen = () => {
     const getPackages = async () => {
       try {
         const offerings = await Purchases.getOfferings();
-        if (offerings.current !== null && offerings.current.availablePackages.length !== 0) {
-          setPackages(offerings.current.availablePackages);
+        const offering = (flow.offering && offerings.all[flow.offering]) || offerings.current;
+        if (offering !== null && offering.availablePackages.length !== 0) {
+          setPackages(offering.availablePackages);
         }
       } catch (e: any) {
         Alert.alert('Error getting offers', e.message);
@@ -31,9 +37,9 @@ const PaywallScreen = () => {
     };
 
     getPackages();
-  }, []);
+  }, [flow.offering]);
 
-  const header = () => <Text style={styles.text}>Magic Weather Premium</Text>;
+  const header = () => <Text style={styles.text}>{stepOf(flow, 'Paywall').title}</Text>;
 
   const footer = () => {
     console.warn(

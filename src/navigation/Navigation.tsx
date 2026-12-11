@@ -1,9 +1,10 @@
-import React, {createContext, useState} from 'react';
+import React, {createContext, useState, useEffect} from 'react';
 import {View, Text, StyleSheet, Pressable} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import WeatherScreen from '../screens/WeatherScreen';
 import UserScreen from '../screens/UserScreen';
 import PaywallScreen from '../screens/PaywallScreen';
+import { ShotikAnalytics } from '@shotik/react-native/analytics';
 
 // Poor man's react router to avoid third party dependencies
 const tabs: Record<string, React.ReactNode> = {
@@ -28,6 +29,20 @@ export const NavigationContext = createContext<{
 export default function Navigation() {
   const [selectedTab, setSelectedTab] = useState<keyof typeof tabs>('Home');
   const [selectedModal, setSelectedModal] = useState<keyof typeof modals | null>(null);
+  useEffect(() => {
+    return ShotikAnalytics.onOpenScreen?.((name) => {
+      if (Object.keys(tabs).includes(name)) {
+        setSelectedModal(null);
+        setSelectedTab(name as never);
+        return true;
+      }
+      if (Object.keys(modals).includes(name)) {
+        setSelectedModal(name as never);
+        return true;
+      }
+      return false;
+    });
+  }, []);
 
   const navigationContextValue = {
     navigate: (tab: keyof typeof tabs) => {

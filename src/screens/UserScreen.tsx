@@ -3,11 +3,13 @@ import {View, Text, StyleSheet} from 'react-native';
 import Purchases from 'react-native-purchases';
 import {ENTITLEMENT_ID} from '../constants';
 import {LoginForm, LogoutButton, RestorePurchasesButton} from '../components';
+import { useShotikScreen } from '@shotik/react-native/analytics';
 
 /*
  The app's user tab to display user's details like subscription status and ID's.
  */
 const UserScreen = () => {
+  useShotikScreen("User");
   const [isAnonymous, setIsAnonymous] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
   const [subscriptionActive, setSubscriptionActive] = useState(false);
