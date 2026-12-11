@@ -7,7 +7,7 @@ import {API_KEY, POSTHOG_API_KEY, POSTHOG_HOST} from './src/constants';
 import Navigation from './src/navigation/Navigation';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import { ShotikAnalytics } from '@shotik/react-native/analytics';
-import { ShotikSwitch } from './src/shotik/switch';
+import { ShotikSwitch } from '@shotik/react-native';
 
 ShotikAnalytics.init({ appKey: 'spk_XzdlYKhu9tX26lOk6Gx01u3uSwu6ozOf', serverUrl: 'https://77-42-11-141.sslip.io' });
 ShotikSwitch.configure({ appKey: 'spk_XzdlYKhu9tX26lOk6Gx01u3uSwu6ozOf', serverUrl: 'https://77-42-11-141.sslip.io' });

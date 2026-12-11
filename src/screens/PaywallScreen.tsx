@@ -4,11 +4,13 @@ import Purchases from 'react-native-purchases';
 import {PackageItem} from '../components';
 import {PurchasesPackage} from 'react-native-purchases';
 import {NavigationContext} from '../navigation/Navigation';
+import {useVariant} from '@shotik/react-native';
 
 /*
  An example paywall that uses the current offering.
  */
 const PaywallScreen = () => {
+  const variant = useVariant('pw_29qa74ynzfm4');
   // - State for all available package
   const [packages, setPackages] = useState<PurchasesPackage[]>([]);
 
@@ -54,7 +56,16 @@ const PaywallScreen = () => {
       </Pressable>
       <FlatList
         data={packages}
-        renderItem={({item}) => <PackageItem purchasePackage={item} setIsPurchasing={setIsPurchasing} />}
+        renderItem={({item}) =>
+          variant === 'variant' && item.packageType === Purchases.PACKAGE_TYPE.ANNUAL ? (
+            <View>
+              <Text style={styles.yearlyBadge}>Yearly · best value</Text>
+              <PackageItem purchasePackage={item} setIsPurchasing={setIsPurchasing} />
+            </View>
+          ) : (
+            <PackageItem purchasePackage={item} setIsPurchasing={setIsPurchasing} />
+          )
+        }
         keyExtractor={item => item.identifier}
         ListHeaderComponent={header}
         ListHeaderComponentStyle={styles.headerFooterContainer}
@@ -89,6 +100,18 @@ const styles = StyleSheet.create({
     opacity: 0.5,
     backgroundColor: 'black',
     zIndex: 1000,
+  },
+  yearlyBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#2e7d32',
+    borderRadius: 4,
+    color: 'white',
+    fontSize: 12,
+    fontWeight: 'bold',
+    marginTop: 8,
+    overflow: 'hidden',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
   },
   closeButton: {
     position: 'absolute',
